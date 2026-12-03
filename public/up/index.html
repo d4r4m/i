@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>이미지 링크</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --bg: #f7f7f8; --card: #fff; --text: #18181b; --sub: #71717a; --line: #e4e4e7;
+    --accent: #2563eb; --accent-soft: #eff4ff;
+    --ok: #16a34a; --ok-soft: #ecfdf3;
+    --warn: #b45309; --warn-soft: #fffbeb;
+    --danger: #dc2626; --danger-soft: #fef2f2;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100dvh;
+    padding-bottom: calc(110px + env(safe-area-inset-bottom));
+  }
+  body.setup { padding-bottom: 40px; }
+  body.setup .bar, body.setup #main { display: none; }
+  body:not(.setup) #setup { display: none; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  a { color: var(--accent); }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 32px 20px 0; }
+
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  header h1 { font-size: 26px; font-weight: 700; margin: 0 0 6px; letter-spacing: -0.02em; }
+  header p { margin: 0; color: var(--sub); font-size: 15px; word-break: keep-all; }
+  .icon-btn { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: var(--sub); }
+  .icon-btn:hover { background: #ececee; color: var(--text); }
+
+  .account {
+    margin-top: 18px; display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--sub); background: var(--card);
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px 5px 8px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  .dot.off { background: #a1a1aa; }
+
+  .card { margin-top: 24px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 20px; }
+  .card h2 { font-size: 18px; margin: 0 0 6px; }
+  .card > p { margin: 0 0 18px; color: var(--sub); font-size: 14px; word-break: keep-all; }
+  .steps { margin: 18px 0 0; padding-left: 20px; color: var(--sub); font-size: 14px; word-break: keep-all; }
+  .steps li { margin-bottom: 6px; }
+  .steps b { color: var(--text); }
+
+  .drop {
+    margin-top: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; text-align: center; min-height: 160px; padding: 24px 20px;
+    background: var(--card); border: 1.5px dashed #d4d4d8; border-radius: var(--radius);
+    transition: border-color .15s, background .15s; cursor: pointer;
+  }
+  .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  .drop-icon { width: 48px; height: 48px; border-radius: 14px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+  .drop strong { font-size: 16px; font-weight: 600; }
+  .drop span { color: var(--sub); font-size: 13px; }
+  .only-desktop { display: inline; }
+  @media (hover: none) { .only-desktop { display: none; } }
+
+  .seg-wrap { margin-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .seg-label { font-size: 14px; color: var(--sub); flex: none; }
+  .seg { display: flex; background: #ececee; border-radius: 12px; padding: 3px; flex: 1; max-width: 300px; }
+  .seg button { flex: 1; height: 34px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--sub); transition: background .15s, color .15s; }
+  .seg button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+  .list-head { display: flex; align-items: baseline; justify-content: space-between; margin: 28px 2px 10px; }
+  .list-head h2 { font-size: 16px; margin: 0; }
+  .list-head small { color: var(--sub); font-size: 13px; }
+
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .empty { text-align: center; color: var(--sub); font-size: 14px; padding: 28px 0; }
+  .row { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px; animation: pop .2s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translateY(4px); } }
+  .row.new { border-color: #bfd3fe; }
+  .thumb { flex: none; width: 56px; height: 56px; border-radius: 10px; overflow: hidden; background: #f4f4f5; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb img.broken { visibility: hidden; }
+  .info { flex: 1; min-width: 0; }
+  .link { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .link b { font-weight: 700; color: var(--accent); }
+  @media (max-width: 520px) { .link .dom { display: none; } .link { font-size: 15px; } }
+  .sub { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; color: var(--sub); white-space: nowrap; overflow: hidden; }
+  .chip { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #f4f4f5; color: var(--sub); white-space: nowrap; }
+  .chip.busy { background: var(--accent-soft); color: var(--accent); }
+  .chip.wait { background: var(--warn-soft); color: var(--warn); }
+  .chip.done { background: var(--ok-soft); color: var(--ok); }
+  .chip.error { background: var(--danger-soft); color: var(--danger); }
+  .copy { flex: none; height: 38px; padding: 0 14px; border-radius: 10px; background: #f4f4f5; font-size: 14px; font-weight: 600; }
+  .copy:hover { background: #e9e9ec; }
+  .copy.copied { background: var(--ok-soft); color: var(--ok); }
+  .copy:disabled { opacity: .4; cursor: default; }
+  .more { flex: none; width: 34px; height: 38px; border-radius: 10px; color: var(--sub); display: grid; place-items: center; }
+  .more:hover { background: #f4f4f5; color: var(--danger); }
+  .more:disabled { opacity: .3; cursor: default; }
+  .load-more { width: 100%; height: 44px; margin-top: 4px; border-radius: 12px; color: var(--sub); font-size: 14px; }
+  .load-more:hover { background: #ececee; }
+
+  .note { margin: 24px 2px 0; font-size: 13px; color: var(--sub); display: flex; gap: 8px; align-items: flex-start; word-break: keep-all; }
+  .note svg { flex: none; margin-top: 2px; }
+
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: rgba(255,255,255,.92); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line);
+  }
+  .bar-inner { max-width: 640px; margin: 0 auto; }
+  .btn { width: 100%; height: 52px; border-radius: 14px; font-size: 16px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform .08s, background .15s, opacity .15s; }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:not(:disabled):hover { background: #1d4ed8; }
+  .btn-secondary { background: #f4f4f5; }
+  .btn-danger { background: var(--danger); color: #fff; }
+
+  .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(24,24,27,.4); display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .modal { width: 100%; max-width: 380px; background: var(--card); border-radius: 20px; padding: 28px 24px 20px; box-shadow: 0 20px 50px rgba(0,0,0,.15); transform: translateY(12px) scale(.98); transition: transform .2s; max-height: 90dvh; overflow: auto; }
+  .overlay.open .modal { transform: none; }
+  .modal.center { text-align: center; }
+  .modal h2 { font-size: 19px; margin: 0 0 8px; font-weight: 700; word-break: keep-all; }
+  .modal p { margin: 0 0 22px; color: var(--sub); font-size: 15px; word-break: keep-all; }
+  .modal .actions { display: flex; gap: 8px; }
+  .modal .btn { height: 48px; font-size: 15px; flex: 1; }
+  .preview { width: 96px; height: 96px; margin: 0 auto 16px; border-radius: 14px; overflow: hidden; background: #f4f4f5; }
+  .preview img { width: 100%; height: 100%; object-fit: cover; }
+
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .field input { width: 100%; height: 46px; padding: 0 14px; font: inherit; font-size: 15px; border: 1px solid var(--line); border-radius: 12px; background: #fafafa; color: var(--text); }
+  .field input:focus { outline: none; border-color: var(--accent); background: #fff; }
+  .field .hint { font-size: 12px; color: var(--sub); margin-top: 6px; word-break: keep-all; }
+
+  @media (max-width: 520px) {
+    .overlay { align-items: flex-end; padding: 0; }
+    .modal { max-width: none; border-radius: 22px 22px 0 0; padding: 12px 20px calc(20px + env(safe-area-inset-bottom)); transform: translateY(100%); }
+    .modal::before { content: ""; display: block; width: 36px; height: 4px; border-radius: 2px; background: #d4d4d8; margin: 0 auto 20px; }
+  }
+
+  .toast { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translate(-50%, 10px); background: #18181b; color: #fff; font-size: 14px; padding: 11px 18px; border-radius: 12px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 60; max-width: calc(100vw - 32px); text-align: center; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body class="setup">
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>이미지 링크</h1>
+      <p>올리면 EXIF를 지우고 짧은 링크를 바로 복사해요.</p>
+    </div>
+    <button class="icon-btn" id="settingsBtn" type="button" aria-label="설정">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <!-- 처음 연결 화면 -->
+  <section id="setup" class="card">
+    <h2>GitHub 연결하기</h2>
+    <p>처음 한 번만 토큰을 넣으면 돼요. 토큰은 이 기기 브라우저에만 저장돼요.</p>
+    <div class="field">
+      <label for="setupToken">GitHub 토큰</label>
+      <input id="setupToken" type="password" placeholder="github_pat_..." autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+    <button class="btn btn-primary" id="setupBtn" type="button">연결하기</button>
+    <ol class="steps">
+      <li>github.com/settings/personal-access-tokens/new 에 들어가요.</li>
+      <li><b>Repository access</b>에서 <b>Only select repositories</b> → <b>i</b>를 골라요.</li>
+      <li><b>Permissions</b>에서 <b>Contents</b>를 <b>Read and write</b>로 바꿔요.</li>
+      <li>만든 토큰을 복사해서 위에 붙여 넣어요.</li>
+    </ol>
+  </section>
+
+  <!-- 메인 화면 -->
+  <main id="main">
+    <div class="account"><span class="dot" id="dot"></span><span id="accountText"></span></div>
+
+    <label class="drop" id="drop">
+      <input type="file" id="fileInput" class="sr-only" accept="image/png,image/jpeg,image/webp" multiple>
+      <div class="drop-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M20 16v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3"/></svg>
+      </div>
+      <strong>이미지 올리기</strong>
+      <span>PNG · JPG · WebP, 여러 장 한 번에<span class="only-desktop"> · 끌어다 놓기 · 붙여넣기(Ctrl+V)</span></span>
+    </label>
+
+    <div class="seg-wrap">
+      <span class="seg-label">복사 형식</span>
+      <div class="seg" id="seg">
+        <button type="button" data-f="url">링크</button>
+        <button type="button" data-f="md">마크다운</button>
+        <button type="button" data-f="html">HTML</button>
+      </div>
+    </div>
+
+    <div class="list-head">
+      <h2>올린 이미지</h2>
+      <small id="total"></small>
+    </div>
+    <div class="list" id="list"></div>
+
+    <div class="note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+      <span>새 링크는 올린 뒤 1분쯤 지나야 열려요. 링크는 미리 복사해 둬도 괜찮아요.</span>
+    </div>
+  </main>
+</div>
+
+<nav class="bar">
+  <div class="bar-inner">
+    <button class="btn btn-primary" id="copyNewBtn" type="button" disabled>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+      <span id="copyNewLabel">새 링크 모두 복사</span>
+    </button>
+  </div>
+</nav>
+
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* =========================================================
+   메타데이터 제거 (box/exif 도구와 같은 코드)
+   ========================================================= */
+const ascii = (u8, start, len) => String.fromCharCode(...u8.subarray(start, start + len));
+
+function detectType(u8) {
+  if (u8.length > 8 && u8[0] === 0x89 && ascii(u8, 1, 3) === 'PNG') return 'png';
+  if (u8.length > 3 && u8[0] === 0xFF && u8[1] === 0xD8 && u8[2] === 0xFF) return 'jpeg';
+  if (u8.length > 12 && ascii(u8, 0, 4) === 'RIFF' && ascii(u8, 8, 4) === 'WEBP') return 'webp';
+  return null;
+}
+
+/* PNG: 이미지 표시에 필요한 청크만 남기고, 텍스트·EXIF·시간 등은 삭제 */
+const PNG_KEEP = new Set([
+  'IHDR', 'PLTE', 'IDAT', 'IEND',            // 필수
+  'tRNS', 'bKGD', 'sBIT', 'pHYs',            // 투명도·표시 관련
+  'gAMA', 'cHRM', 'sRGB', 'iCCP', 'cICP', 'mDCV', 'cLLI', // 색 표현 (지우면 색이 달라질 수 있음)
+  'acTL', 'fcTL', 'fdAT'                     // 움직이는 PNG(APNG)
+]);
+
+function stripPng(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const parts = [u8.subarray(0, 8)];
+  let p = 8;
+  while (p + 12 <= u8.length) {
+    const len = dv.getUint32(p);
+    const type = ascii(u8, p + 4, 4);
+    const end = p + 12 + len;
+    if (end > u8.length) throw new Error('손상된 PNG');
+    if (PNG_KEEP.has(type)) parts.push(u8.subarray(p, end));
+    p = end;
+    if (type === 'IEND') break; // IEND 뒤에 숨겨진 데이터도 버림
+  }
+  return parts;
+}
+
+/* JPEG: EXIF·XMP·IPTC·주석·썸네일 삭제. 색 프로필(ICC)과 Adobe 색 정보는 유지.
+   사진 회전 정보는 지우면 사진이 눕기 때문에, 회전값 하나만 담은 최소 EXIF로 다시 넣음. */
+function readExifOrientation(u8, start, end) {
+  const t = start; // TIFF 헤더 시작
+  if (end - t < 8) return 1;
+  const le = u8[t] === 0x49; // 'II'
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const u16 = (o) => dv.getUint16(o, le);
+  const u32 = (o) => dv.getUint32(o, le);
+  const ifd = t + u32(t + 4);
+  if (ifd + 2 > end) return 1;
+  const n = u16(ifd);
+  for (let i = 0; i < n; i++) {
+    const e = ifd + 2 + i * 12;
+    if (e + 12 > end) break;
+    if (u16(e) === 0x0112) {
+      const v = u16(e + 8);
+      return v >= 1 && v <= 8 ? v : 1;
+    }
+  }
+  return 1;
+}
+
+function minimalExif(orientation) {
+  // FFE1 + 길이 + "Exif\0\0" + TIFF(빅엔디언) + IFD 1개(Orientation만)
+  return new Uint8Array([
+    0xFF, 0xE1, 0x00, 0x22,
+    0x45, 0x78, 0x69, 0x66, 0x00, 0x00,
+    0x4D, 0x4D, 0x00, 0x2A, 0x00, 0x00, 0x00, 0x08,
+    0x00, 0x01,
+    0x01, 0x12, 0x00, 0x03, 0x00, 0x00, 0x00, 0x01, 0x00, orientation, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00
+  ]);
+}
+
+function stripJpeg(u8) {
+  const parts = [u8.subarray(0, 2)];
+  let p = 2, orientation = 1, app0Index = -1;
+  while (p < u8.length) {
+    if (u8[p] !== 0xFF) throw new Error('손상된 JPEG');
+    while (u8[p + 1] === 0xFF) p++; // 채움 바이트
+    const m = u8[p + 1];
+    if (m === 0xD9) { parts.push(u8.subarray(p, p + 2)); break; } // EOI 뒤 데이터(추가 이미지 등) 버림
+    if (m === 0x01 || (m >= 0xD0 && m <= 0xD8)) { parts.push(u8.subarray(p, p + 2)); p += 2; continue; }
+
+    const len = (u8[p + 2] << 8) | u8[p + 3];
+    const end = p + 2 + len;
+    if (end > u8.length) throw new Error('손상된 JPEG');
+    const seg = u8.subarray(p, end);
+    let keep = true;
+
+    if (m >= 0xE0 && m <= 0xEF) {
+      const id = ascii(u8, p + 4, Math.min(12, len - 2));
+      keep = (m === 0xE0 && id.startsWith('JFIF\0')) ||
+             (m === 0xE2 && id.startsWith('ICC_PROFILE')) ||
+             (m === 0xEE && id.startsWith('Adobe'));
+      if (m === 0xE1 && id.startsWith('Exif\0')) orientation = readExifOrientation(u8, p + 10, end);
+      if (keep && m === 0xE0 && app0Index < 0) app0Index = parts.length;
+    } else if (m === 0xFE) {
+      keep = false; // 주석
+    }
+    if (keep) parts.push(seg);
+    p = end;
+
+    if (m === 0xDA) { // 이미지 데이터: 다음 마커까지 그대로 복사
+      let q = p;
+      while (q < u8.length) {
+        if (u8[q] === 0xFF) {
+          const n = u8[q + 1];
+          if (n === 0x00 || (n >= 0xD0 && n <= 0xD7)) { q += 2; continue; }
+          if (n === 0xFF) { q++; continue; }
+          break;
+        }
+        q++;
+      }
+      parts.push(u8.subarray(p, q));
+      p = q;
+    }
+  }
+  if (orientation !== 1) parts.splice(app0Index >= 0 ? app0Index + 1 : 1, 0, minimalExif(orientation));
+  return parts;
+}
+
+/* WebP: EXIF·XMP 청크 삭제 후 헤더 플래그와 크기 수정 */
+function stripWebp(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const parts = [];
+  let p = 12;
+  const riffEnd = Math.min(u8.length, 8 + dv.getUint32(4, true));
+  while (p + 8 <= riffEnd) {
+    const id = ascii(u8, p, 4);
+    const size = dv.getUint32(p + 4, true);
+    const end = p + 8 + size + (size & 1);
+    if (p + 8 + size > u8.length) throw new Error('손상된 WebP');
+    if (id === 'EXIF' || id === 'XMP ') { p = end; continue; }
+    let chunk = u8.subarray(p, Math.min(end, u8.length));
+    if (id === 'VP8X') {
+      chunk = chunk.slice();
+      chunk[8] &= ~(0x08 | 0x04); // EXIF, XMP 있음 표시 끄기
+    }
+    parts.push(chunk);
+    p = end;
+  }
+  const body = parts.reduce((s, c) => s + c.length, 0);
+  const head = new Uint8Array(12);
+  head.set(u8.subarray(0, 12));
+  new DataView(head.buffer).setUint32(4, body + 4, true);
+  return [head, ...parts];
+}
+
+const MIME = { png: 'image/png', jpeg: 'image/jpeg', webp: 'image/webp' };
+
+async function cleanFile(file) {
+  const u8 = new Uint8Array(await file.arrayBuffer());
+  const type = detectType(u8);
+  if (!type) throw new Error('unsupported');
+  const parts = type === 'png' ? stripPng(u8) : type === 'jpeg' ? stripJpeg(u8) : stripWebp(u8);
+  // 이름은 원본 그대로, 형식도 원본 그대로
+  return new File(parts, file.name, { type: MIME[type], lastModified: Date.now() });
+}
+
+/* =========================================================
+   설정
+   ========================================================= */
+const DEFAULT_REPO = 'd4r4m/i';
+const DEFAULT_BASE = 'https://d4r4m-i.pages.dev/';
+const IMG_DIR = 'public/';      // 레포 안에서 이미지가 들어가는 폴더 (Cloudflare가 이 폴더를 그대로 배포)
+const MANIFEST = 'list.json';   // 올린 목록 (공개되지 않는 레포 최상단에 저장)
+const LIMIT_BYTES = 1024 ** 3;  // GitHub 레포 권장 용량 1GB
+const PAGE = 30;                // 목록 한 번에 보여 줄 개수
+
+const store = {
+  get: (k, d) => { try { return localStorage.getItem('i.' + k) ?? d; } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem('i.' + k, v); } catch {} },
+  del: (k) => { try { localStorage.removeItem('i.' + k); } catch {} },
+};
+let token = store.get('token', '');
+let repo = store.get('repo', DEFAULT_REPO);
+let base = store.get('base', DEFAULT_BASE);
+let format = store.get('format', 'url');
+let branch = 'main';
+
+const $ = (id) => document.getElementById(id);
+let items = [];        // { name, size, time, state, thumb, isNew }
+let shown = PAGE;
+
+/* =========================================================
+   GitHub API
+   ========================================================= */
+class GhError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+
+async function gh(path, opts = {}) {
+  const res = await fetch('https://api.github.com' + path, {
+    ...opts,
+    cache: 'no-store',
+    headers: {
+      Authorization: 'Bearer ' + token,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
+    },
+  });
+  if (!res.ok) {
+    let msg = '';
+    try { msg = (await res.json()).message || ''; } catch {}
+    throw new GhError(res.status, msg);
+  }
+  return res.status === 204 ? null : res.json();
+}
+const post = (path, body) => gh(path, { method: 'POST', body: JSON.stringify(body) });
+
+function errorText(e) {
+  if (e instanceof GhError) {
+    if (e.status === 401) return '토큰이 만료됐거나 잘못됐어요. 설정에서 다시 넣어 주세요.';
+    if (e.status === 403) return '이 레포에 쓰기 권한이 없어요. 토큰 권한을 확인해 주세요.';
+    if (e.status === 404) return '레포를 찾을 수 없어요. 레포 이름과 토큰 권한을 확인해 주세요.';
+    if (e.status === 409) return '레포가 비어 있어요. 먼저 파일을 하나 올려 주세요.';
+    return `GitHub 오류가 났어요 (${e.status})`;
+  }
+  return '인터넷 연결을 확인해 주세요.';
+}
+
+const utf8ToB64 = (s) => { const b = new TextEncoder().encode(s); let r = ''; for (let i = 0; i < b.length; i += 8192) r += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(r); };
+const b64ToUtf8 = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
+const fileToB64 = (blob) => new Promise((res, rej) => {
+  const r = new FileReader();
+  r.onload = () => res(r.result.slice(r.result.indexOf(',') + 1));
+  r.onerror = () => rej(r.error);
+  r.readAsDataURL(blob);
+});
+
+async function readManifest() {
+  try {
+    const f = await gh(`/repos/${repo}/contents/${MANIFEST}?ref=${branch}`);
+    const data = JSON.parse(b64ToUtf8(f.content));
+    return Array.isArray(data) ? data : [];
+  } catch (e) {
+    if (e instanceof GhError && e.status === 404) return [];
+    throw e;
+  }
+}
+
+async function listFiles() {
+  // public/ 안의 실제 파일 목록 (크기 포함)
+  const ref = await gh(`/repos/${repo}/git/ref/heads/${branch}`);
+  const tree = await gh(`/repos/${repo}/git/trees/${ref.object.sha}?recursive=1`);
+  const files = new Map();
+  for (const t of tree.tree) {
+    if (t.type !== 'blob' || !t.path.startsWith(IMG_DIR)) continue;
+    const name = t.path.slice(IMG_DIR.length);
+    if (name.includes('/') || !/\.(png|jpe?g|webp)$/i.test(name)) continue;
+    files.set(name, t.size);
+  }
+  return files;
+}
+
+/* 여러 변경을 커밋 하나로 묶음 → Cloudflare 배포도 한 번 */
+async function commit({ add = [], remove = [] }, message) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const ref = await gh(`/repos/${repo}/git/ref/heads/${branch}`);
+    const parent = ref.object.sha;
+    const pc = await gh(`/repos/${repo}/git/commits/${parent}`);
+
+    let man = await readManifest();
+    const rm = new Set(remove);
+    man = man.filter(m => !rm.has(m.name));
+    man = [...add.map(a => ({ name: a.name, size: a.size, time: a.time })), ...man];
+
+    const tree = [
+      ...add.map(a => ({ path: IMG_DIR + a.name, mode: '100644', type: 'blob', sha: a.sha })),
+      ...remove.map(n => ({ path: IMG_DIR + n, mode: '100644', type: 'blob', sha: null })),
+      { path: MANIFEST, mode: '100644', type: 'blob', content: JSON.stringify(man, null, 1) + '\n' },
+    ];
+    const t = await post(`/repos/${repo}/git/trees`, { base_tree: pc.tree.sha, tree });
+    const c = await post(`/repos/${repo}/git/commits`, { message, tree: t.sha, parents: [parent] });
+    try {
+      await gh(`/repos/${repo}/git/refs/heads/${branch}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) });
+      return;
+    } catch (e) {
+      // 다른 기기에서 동시에 올린 경우: 처음부터 다시
+      if (e instanceof GhError && e.status === 422 && attempt < 2) continue;
+      throw e;
+    }
+  }
+}
+
+/* =========================================================
+   업로드
+   ========================================================= */
+const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+const ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789'; // 헷갈리는 l, o, 0, 1 제외
+
+function newName(ext, taken) {
+  for (;;) {
+    let s = '';
+    const r = crypto.getRandomValues(new Uint8Array(4));
+    for (const x of r) s += ALPHABET[x % ALPHABET.length];
+    const n = `${s}.${ext}`;
+    if (!taken.has(s)) { taken.add(s); return n; }
+  }
+}
+const stem = (n) => n.replace(/\.[^.]+$/, '');
+
+async function pool(list, limit, fn) {
+  const out = new Array(list.length);
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(limit, list.length) }, async () => {
+    while (i < list.length) { const k = i++; out[k] = await fn(list[k], k); }
+  }));
+  return out;
+}
+
+let busy = 0;
+async function addFiles(list) {
+  const imgs = [...list].filter(f => f.type.startsWith('image/') || /\.(png|jpe?g|webp)$/i.test(f.name));
+  if (!imgs.length) { toast('이미지 파일만 올릴 수 있어요'); return; }
+
+  const taken = new Set(items.map(i => stem(i.name)));
+  const batch = imgs.map(file => ({
+    file, name: '', size: file.size, time: Date.now(), state: 'strip',
+    thumb: URL.createObjectURL(file), isNew: true,
+  }));
+  items.unshift(...batch);
+  render();
+  busy++;
+
+  try {
+    // 1) EXIF 지우기
+    const cleaned = await pool(batch, 3, async (it) => {
+      try {
+        const out = await cleanFile(it.file);
+        it.name = newName(EXT[out.type], taken);
+        it.size = out.size; it.state = 'upload';
+        render();
+        return out;
+      } catch {
+        it.state = 'error'; it.error = '지원하지 않는 형식'; render();
+        return null;
+      }
+    });
+
+    const ok = batch.filter((_, k) => cleaned[k]);
+    if (!ok.length) { toast('PNG · JPG · WebP 파일만 올릴 수 있어요'); return; }
+
+    // 2) GitHub에 파일 보내기
+    const shas = await pool(ok, 3, async (it) => {
+      const b64 = await fileToB64(cleaned[batch.indexOf(it)]);
+      const r = await post(`/repos/${repo}/git/blobs`, { content: b64, encoding: 'base64' });
+      return r.sha;
+    });
+
+    // 3) 커밋 하나로 묶어서 올리기
+    await commit({ add: ok.map((it, k) => ({ name: it.name, size: it.size, time: it.time, sha: shas[k] })) },
+                 `이미지 ${ok.length}장 추가`);
+
+    ok.forEach(it => { it.state = 'wait'; delete it.file; });
+    render();
+    toast(`${ok.length}장 올렸어요 · 1분쯤 뒤에 열려요`);
+    if (ok.length === 1) autoCopy(ok);
+    watchReady();
+  } catch (e) {
+    batch.forEach(it => { if (it.state === 'strip' || it.state === 'upload') { it.state = 'error'; it.error = '올리기 실패'; } });
+    render();
+    toast(errorText(e));
+    if (e instanceof GhError && e.status === 401) openSettings();
+  } finally {
+    busy--;
+  }
+}
+
+async function autoCopy(list) {
+  // 한 장만 올렸을 때는 바로 복사 (브라우저가 막으면 조용히 넘어감)
+  try { await navigator.clipboard.writeText(list.map(i => textFor(i.name)).join('\n')); toast('올리고 링크를 복사했어요 · 1분쯤 뒤에 열려요'); } catch {}
+}
+
+/* 새 링크가 실제로 열리는지 확인 */
+let watching = false;
+function watchReady() {
+  if (watching) return;
+  watching = true;
+  const started = Date.now();
+  const tick = async () => {
+    const waiting = items.filter(i => i.state === 'wait');
+    if (!waiting.length || Date.now() - started > 10 * 60 * 1000) { watching = false; return; }
+    await Promise.all(waiting.map(it => new Promise(res => {
+      const img = new Image();
+      img.onload = () => { it.state = 'done'; res(); };
+      img.onerror = () => res();
+      img.src = base + it.name + '?check=' + Date.now();
+    })));
+    render();
+    setTimeout(tick, 6000);
+  };
+  setTimeout(tick, 15000);
+}
+
+/* =========================================================
+   목록 불러오기
+   ========================================================= */
+async function loadList() {
+  $('list').innerHTML = '<div class="empty">불러오는 중…</div>';
+  try {
+    const [man, files] = await Promise.all([readManifest(), listFiles()]);
+    const seen = new Set();
+    const list = [];
+    for (const m of man) {
+      if (!files.has(m.name) || seen.has(m.name)) continue;
+      seen.add(m.name);
+      list.push({ name: m.name, size: files.get(m.name), time: m.time || 0, state: 'done' });
+    }
+    for (const [name, size] of files) if (!seen.has(name)) list.push({ name, size, time: 0, state: 'done' });
+
+    // 방금 올려서 아직 반영 안 됐을 수 있는 것 확인
+    const recent = Date.now() - 5 * 60 * 1000;
+    list.forEach(i => { if (i.time > recent) i.state = 'wait'; });
+
+    const local = items.filter(i => i.isNew && i.state !== 'done' && i.state !== 'wait');
+    items = [...local, ...list];
+    render();
+    if (list.some(i => i.state === 'wait')) watchReady();
+  } catch (e) {
+    $('list').innerHTML = '';
+    toast(errorText(e));
+    if (e instanceof GhError && (e.status === 401 || e.status === 404)) openSettings();
+  }
+}
+
+/* =========================================================
+   화면
+   ========================================================= */
+const STATE = {
+  strip: ['busy', 'EXIF 지우는 중'],
+  upload: ['busy', '올리는 중'],
+  wait: ['wait', '반영 대기'],
+  done: ['done', '완료'],
+  error: ['error', '실패'],
+};
+
+function formatSize(b) {
+  if (b < 1024 * 1024) return Math.max(1, Math.round(b / 1024)) + ' KB';
+  if (b < 1024 ** 3) return (b / 1024 / 1024).toFixed(1) + ' MB';
+  return (b / 1024 ** 3).toFixed(2) + ' GB';
+}
+function formatDate(t) {
+  if (!t) return '';
+  const d = new Date(t), now = new Date();
+  if (now - d < 60 * 1000) return '방금';
+  if (d.toDateString() === now.toDateString()) return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return `${d.getMonth() + 1}월 ${d.getDate()}일`;
+}
+function textFor(name) {
+  const url = base + name;
+  if (format === 'md') return `![](${url})`;
+  if (format === 'html') return `<img src="${url}">`;
+  return url;
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch {
+    const t = document.createElement('textarea');
+    t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy'); t.remove(); return ok;
+  }
+}
+
+function render() {
+  const list = $('list');
+  list.innerHTML = '';
+  const domain = base.replace(/^https?:\/\//, '').replace(/\/$/, '');
+
+  if (!items.length) list.innerHTML = '<div class="empty">아직 올린 이미지가 없어요</div>';
+
+  items.slice(0, shown).forEach(it => {
+    const [cls, label] = STATE[it.state];
+    const row = document.createElement('div');
+    row.className = 'row' + (it.isNew ? ' new' : '');
+    row.innerHTML = `
+      <div class="thumb"><img alt="" loading="lazy" decoding="async"></div>
+      <div class="info">
+        <div class="link"></div>
+        <div class="sub"><span class="chip ${cls}">${label}</span><span class="meta"></span></div>
+      </div>
+      <button class="copy" type="button">복사</button>
+      <button class="more" type="button" aria-label="삭제">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+      </button>`;
+    const img = row.querySelector('img');
+    img.onerror = () => img.classList.add('broken');
+    img.src = it.thumb || base + it.name;
+
+    const link = row.querySelector('.link');
+    if (it.name) {
+      link.innerHTML = '<span class="dom"></span>/<b></b>';
+      link.querySelector('.dom').textContent = domain;
+      link.querySelector('b').textContent = it.name;
+      link.title = base + it.name;
+    } else {
+      link.textContent = it.file ? it.file.name : '';
+    }
+    row.querySelector('.meta').textContent =
+      it.state === 'error' ? it.error : [formatSize(it.size), formatDate(it.time)].filter(Boolean).join(' · ');
+
+    const copyBtn = row.querySelector('.copy');
+    copyBtn.disabled = !(it.state === 'wait' || it.state === 'done');
+    copyBtn.onclick = async () => {
+      if (!(await copyText(textFor(it.name)))) { toast('복사하지 못했어요'); return; }
+      copyBtn.textContent = '복사됨'; copyBtn.classList.add('copied');
+      setTimeout(() => { copyBtn.textContent = '복사'; copyBtn.classList.remove('copied'); }, 1500);
+      toast(it.state === 'done' ? '복사했어요' : '복사했어요 · 1분쯤 뒤에 열려요');
+    };
+
+    const del = row.querySelector('.more');
+    del.disabled = it.state === 'strip' || it.state === 'upload';
+    del.onclick = () => it.state === 'error' ? dropLocal(it) : confirmDelete(it);
+    list.appendChild(row);
+  });
+
+  if (items.length > shown) {
+    const more = document.createElement('button');
+    more.className = 'load-more'; more.type = 'button';
+    more.textContent = `더 보기 (${items.length - shown}장 남음)`;
+    more.onclick = () => { shown += PAGE; render(); };
+    list.appendChild(more);
+  }
+
+  const saved = items.filter(i => i.state === 'wait' || i.state === 'done');
+  const total = saved.reduce((s, i) => s + (i.size || 0), 0);
+  $('total').textContent = `${saved.length}장 · ${formatSize(total)} / 1 GB`;
+  $('total').style.color = total > LIMIT_BYTES * 0.9 ? 'var(--danger)' : '';
+
+  const fresh = items.filter(i => i.isNew && (i.state === 'wait' || i.state === 'done'));
+  $('copyNewBtn').disabled = fresh.length === 0;
+  $('copyNewLabel').textContent = fresh.length ? `새 링크 ${fresh.length}개 모두 복사` : '새 링크 모두 복사';
+
+  [...$('seg').children].forEach(b => b.classList.toggle('on', b.dataset.f === format));
+  $('accountText').textContent = `${repo} 에 연결됨`;
+}
+
+function dropLocal(it) {
+  items = items.filter(x => x !== it);
+  if (it.thumb) URL.revokeObjectURL(it.thumb);
+  render();
+}
+
+/* =========================================================
+   시트 / 확인창
+   ========================================================= */
+function openSheet(html, center = false) {
+  const m = $('modal');
+  m.className = 'modal' + (center ? ' center' : '');
+  m.innerHTML = html;
+  $('overlay').classList.add('open');
+  $('overlay').setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+function closeSheet() {
+  $('overlay').classList.remove('open');
+  $('overlay').setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+$('overlay').onclick = (e) => { if (e.target.id === 'overlay') closeSheet(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+function confirmDelete(it) {
+  openSheet(`
+    <div class="preview"><img alt=""></div>
+    <h2>이 이미지를 지울까요?</h2>
+    <p></p>
+    <div class="actions">
+      <button class="btn btn-secondary" id="mCancel" type="button">취소</button>
+      <button class="btn btn-danger" id="mOk" type="button">지우기</button>
+    </div>`, true);
+  $('modal').querySelector('img').src = it.thumb || base + it.name;
+  $('modal').querySelector('p').textContent = `${it.name} 링크를 쓰는 모든 곳에서 이미지가 더 이상 보이지 않아요.`;
+  $('mCancel').onclick = closeSheet;
+  $('mOk').onclick = async () => {
+    const ok = $('mOk');
+    ok.disabled = true; ok.textContent = '지우는 중…';
+    try {
+      await commit({ remove: [it.name] }, `이미지 삭제: ${it.name}`);
+      items = items.filter(x => x !== it);
+      closeSheet(); render(); toast('지웠어요 · 1분쯤 뒤에 링크가 닫혀요');
+    } catch (e) {
+      ok.disabled = false; ok.textContent = '지우기';
+      toast(errorText(e));
+    }
+  };
+}
+
+function openSettings() {
+  openSheet(`
+    <h2>설정</h2>
+    <p style="margin-bottom:18px">토큰은 이 기기 브라우저에만 저장되고 GitHub 말고는 어디에도 보내지지 않아요.</p>
+    <div class="field">
+      <label for="sRepo">저장소</label>
+      <input id="sRepo" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+    <div class="field">
+      <label for="sBase">링크 주소</label>
+      <input id="sBase" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url">
+      <div class="hint">새로 복사하는 링크의 앞부분이에요. 나중에 내 도메인을 연결하면 여기만 바꾸면 돼요.</div>
+    </div>
+    <div class="field">
+      <label for="sToken">GitHub 토큰</label>
+      <input id="sToken" type="password" placeholder="바꿀 때만 입력" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+    <div class="actions">
+      <button class="btn btn-secondary" id="mLogout" type="button">연결 해제</button>
+      <button class="btn btn-primary" id="mSave" type="button">저장</button>
+    </div>`);
+  $('sRepo').value = repo;
+  $('sBase').value = base;
+  $('mLogout').onclick = () => {
+    store.del('token'); token = '';
+    items = []; closeSheet(); showSetup(); toast('연결을 해제했어요');
+  };
+  $('mSave').onclick = async () => {
+    const newRepo = $('sRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, '');
+    let newBase = $('sBase').value.trim();
+    if (newBase && !newBase.endsWith('/')) newBase += '/';
+    const newToken = $('sToken').value.trim();
+    if (!/^[\w.-]+\/[\w.-]+$/.test(newRepo)) { toast('저장소는 "아이디/레포" 형식으로 적어 주세요'); return; }
+    if (!/^https:\/\//.test(newBase)) { toast('링크 주소는 https:// 로 시작해야 해요'); return; }
+    const changedRepo = newRepo !== repo || newToken;
+    repo = newRepo; base = newBase;
+    store.set('repo', repo); store.set('base', base);
+    if (newToken) { token = newToken; store.set('token', token); }
+    closeSheet();
+    if (changedRepo) await connect(); else render();
+    toast('저장했어요');
+  };
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* =========================================================
+   연결
+   ========================================================= */
+function showSetup() { document.body.classList.add('setup'); }
+
+async function connect() {
+  try {
+    const info = await gh(`/repos/${repo}`);
+    if (info.permissions && !info.permissions.push) throw new GhError(403, '');
+    branch = info.default_branch || 'main';
+    document.body.classList.remove('setup');
+    shown = PAGE;
+    render();
+    await loadList();
+    return true;
+  } catch (e) {
+    toast(errorText(e));
+    return false;
+  }
+}
+
+$('setupBtn').onclick = async () => {
+  const v = $('setupToken').value.trim();
+  if (!v) { toast('토큰을 붙여 넣어 주세요'); return; }
+  token = v;
+  $('setupBtn').disabled = true; $('setupBtn').textContent = '확인 중…';
+  if (await connect()) { store.set('token', token); $('setupToken').value = ''; }
+  else token = '';
+  $('setupBtn').disabled = false; $('setupBtn').textContent = '연결하기';
+};
+$('settingsBtn').onclick = openSettings;
+
+$('seg').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  format = b.dataset.f; store.set('format', format); render();
+};
+$('copyNewBtn').onclick = async () => {
+  const fresh = items.filter(i => i.isNew && (i.state === 'wait' || i.state === 'done')).reverse();
+  if (await copyText(fresh.map(i => textFor(i.name)).join('\n'))) toast(`링크 ${fresh.length}개를 복사했어요`);
+  else toast('복사하지 못했어요');
+};
+$('fileInput').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => e.preventDefault());
+document.addEventListener('paste', e => {
+  if (!token || document.body.classList.contains('setup')) return;
+  if (e.clipboardData && e.clipboardData.files.length) addFiles(e.clipboardData.files);
+});
+window.addEventListener('beforeunload', e => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
+
+if (token) connect(); else showSetup();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+/*
+  Access-Control-Allow-Origin: *
+  X-Content-Type-Options: nosniff
+  X-Robots-Tag: noindex, nofollow
+
+/up/*
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
