@@ -28,7 +28,7 @@
   body.setup .bar, body.setup #main { display: none; }
   body:not(.setup) #setup { display: none; }
   button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
-  a { color: var(--accent); }
+  button:disabled { cursor: default; }
   .wrap { max-width: 640px; margin: 0 auto; padding: 32px 20px 0; }
 
   header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
@@ -43,7 +43,6 @@
     border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px 5px 8px;
   }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
-  .dot.off { background: #a1a1aa; }
 
   .card { margin-top: 24px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 20px; }
   .card h2 { font-size: 18px; margin: 0 0 6px; }
@@ -52,31 +51,60 @@
   .steps li { margin-bottom: 6px; }
   .steps b { color: var(--text); }
 
+  /* 폴더 칩 */
+  .chips {
+    display: flex; gap: 8px; overflow-x: auto; margin: 22px -20px 0; padding: 2px 20px 4px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .fchip {
+    flex: none; height: 36px; padding: 0 14px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--line);
+    font-size: 14px; font-weight: 600; color: var(--sub);
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .fchip small { font-weight: 500; opacity: .75; }
+  .fchip.on { background: var(--text); border-color: var(--text); color: #fff; }
+  .fchip.add { border-style: dashed; color: var(--accent); background: transparent; }
+  .fchip.add:hover { background: var(--accent-soft); }
+
+  .folder-bar { display: none; align-items: center; justify-content: space-between; gap: 8px; margin: 18px 2px 0; }
+  .folder-bar.show { display: flex; }
+  .folder-bar h2 { font-size: 20px; margin: 0; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .folder-bar h2 span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .folder-bar h2 svg { flex: none; color: var(--accent); }
+  .folder-actions { display: flex; flex: none; }
+  .text-btn { color: var(--sub); font-size: 14px; padding: 6px 10px; border-radius: 8px; }
+  .text-btn:hover { background: #ececee; color: var(--text); }
+  .text-btn.danger:hover { color: var(--danger); background: var(--danger-soft); }
+
   .drop {
-    margin-top: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 8px; text-align: center; min-height: 160px; padding: 24px 20px;
+    margin-top: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; text-align: center; min-height: 150px; padding: 22px 20px;
     background: var(--card); border: 1.5px dashed #d4d4d8; border-radius: var(--radius);
     transition: border-color .15s, background .15s; cursor: pointer;
   }
   .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
   .drop-icon { width: 48px; height: 48px; border-radius: 14px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
   .drop strong { font-size: 16px; font-weight: 600; }
-  .drop span { color: var(--sub); font-size: 13px; }
+  .drop span { color: var(--sub); font-size: 13px; word-break: keep-all; }
+  .drop .target { color: var(--accent); font-weight: 600; }
   .only-desktop { display: inline; }
   @media (hover: none) { .only-desktop { display: none; } }
 
-  .seg-wrap { margin-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .seg-wrap { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .seg-label { font-size: 14px; color: var(--sub); flex: none; }
   .seg { display: flex; background: #ececee; border-radius: 12px; padding: 3px; flex: 1; max-width: 300px; }
   .seg button { flex: 1; height: 34px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--sub); transition: background .15s, color .15s; }
   .seg button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 
-  .list-head { display: flex; align-items: baseline; justify-content: space-between; margin: 28px 2px 10px; }
-  .list-head h2 { font-size: 16px; margin: 0; }
+  .list-head { display: flex; align-items: baseline; justify-content: space-between; margin: 24px 2px 10px; }
+  .list-head h3 { font-size: 16px; margin: 0; }
   .list-head small { color: var(--sub); font-size: 13px; }
 
   .list { display: flex; flex-direction: column; gap: 8px; }
-  .empty { text-align: center; color: var(--sub); font-size: 14px; padding: 28px 0; }
+  .empty { text-align: center; color: var(--sub); font-size: 14px; padding: 28px 0; word-break: keep-all; }
   .row { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px; animation: pop .2s ease-out; }
   @keyframes pop { from { opacity: 0; transform: translateY(4px); } }
   .row.new { border-color: #bfd3fe; }
@@ -88,7 +116,8 @@
   .link b { font-weight: 700; color: var(--accent); }
   @media (max-width: 520px) { .link .dom { display: none; } .link { font-size: 15px; } }
   .sub { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; color: var(--sub); white-space: nowrap; overflow: hidden; }
-  .chip { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #f4f4f5; color: var(--sub); white-space: nowrap; }
+  .sub .meta { overflow: hidden; text-overflow: ellipsis; }
+  .chip { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #f4f4f5; color: var(--sub); white-space: nowrap; flex: none; }
   .chip.busy { background: var(--accent-soft); color: var(--accent); }
   .chip.wait { background: var(--warn-soft); color: var(--warn); }
   .chip.done { background: var(--ok-soft); color: var(--ok); }
@@ -96,10 +125,10 @@
   .copy { flex: none; height: 38px; padding: 0 14px; border-radius: 10px; background: #f4f4f5; font-size: 14px; font-weight: 600; }
   .copy:hover { background: #e9e9ec; }
   .copy.copied { background: var(--ok-soft); color: var(--ok); }
-  .copy:disabled { opacity: .4; cursor: default; }
+  .copy:disabled { opacity: .4; }
   .more { flex: none; width: 34px; height: 38px; border-radius: 10px; color: var(--sub); display: grid; place-items: center; }
-  .more:hover { background: #f4f4f5; color: var(--danger); }
-  .more:disabled { opacity: .3; cursor: default; }
+  .more:hover { background: #f4f4f5; color: var(--text); }
+  .more:disabled { opacity: .3; }
   .load-more { width: 100%; height: 44px; margin-top: 4px; border-radius: 12px; color: var(--sub); font-size: 14px; }
   .load-more:hover { background: #ececee; }
 
@@ -115,29 +144,44 @@
   .bar-inner { max-width: 640px; margin: 0 auto; }
   .btn { width: 100%; height: 52px; border-radius: 14px; font-size: 16px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform .08s, background .15s, opacity .15s; }
   .btn:active { transform: scale(.98); }
-  .btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+  .btn:disabled { opacity: .4; transform: none; }
   .btn-primary { background: var(--accent); color: #fff; }
   .btn-primary:not(:disabled):hover { background: #1d4ed8; }
   .btn-secondary { background: #f4f4f5; }
   .btn-danger { background: var(--danger); color: #fff; }
 
+  /* 시트 / 확인창 */
   .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(24,24,27,.4); display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity .2s; }
   .overlay.open { opacity: 1; pointer-events: auto; }
   .modal { width: 100%; max-width: 380px; background: var(--card); border-radius: 20px; padding: 28px 24px 20px; box-shadow: 0 20px 50px rgba(0,0,0,.15); transform: translateY(12px) scale(.98); transition: transform .2s; max-height: 90dvh; overflow: auto; }
   .overlay.open .modal { transform: none; }
-  .modal.center { text-align: center; }
+  .modal.center > h2, .modal.center > p, .modal.center > .preview { text-align: center; }
   .modal h2 { font-size: 19px; margin: 0 0 8px; font-weight: 700; word-break: keep-all; }
   .modal p { margin: 0 0 22px; color: var(--sub); font-size: 15px; word-break: keep-all; }
   .modal .actions { display: flex; gap: 8px; }
   .modal .btn { height: 48px; font-size: 15px; flex: 1; }
-  .preview { width: 96px; height: 96px; margin: 0 auto 16px; border-radius: 14px; overflow: hidden; background: #f4f4f5; }
+  .preview { width: 96px; height: 96px; margin: 0 auto 14px; border-radius: 14px; overflow: hidden; background: #f4f4f5; }
   .preview img { width: 100%; height: 100%; object-fit: cover; }
+  .opts { display: flex; flex-direction: column; gap: 2px; margin: 0 -8px 14px; }
+  .opt {
+    width: 100%; min-height: 52px; padding: 0 14px; border-radius: 12px;
+    display: flex; align-items: center; gap: 12px; text-align: left; font-size: 15px; font-weight: 500;
+  }
+  .opt:hover { background: #f4f4f5; }
+  .opt svg { flex: none; color: var(--sub); }
+  .opt .opt-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .opt .opt-sub { flex: none; font-size: 13px; color: var(--sub); }
+  .opt .check { flex: none; color: var(--accent); }
+  .opt.danger, .opt.danger svg { color: var(--danger); }
+  .opt.accent, .opt.accent svg { color: var(--accent); }
+  .opt:disabled { opacity: .5; }
 
   .field { margin-bottom: 16px; }
   .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
-  .field input { width: 100%; height: 46px; padding: 0 14px; font: inherit; font-size: 15px; border: 1px solid var(--line); border-radius: 12px; background: #fafafa; color: var(--text); }
+  .field input { width: 100%; height: 46px; padding: 0 14px; font: inherit; font-size: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fafafa; color: var(--text); }
   .field input:focus { outline: none; border-color: var(--accent); background: #fff; }
   .field .hint { font-size: 12px; color: var(--sub); margin-top: 6px; word-break: keep-all; }
+  .field .err { font-size: 12px; color: var(--danger); margin-top: 6px; min-height: 18px; }
 
   @media (max-width: 520px) {
     .overlay { align-items: flex-end; padding: 0; }
@@ -147,6 +191,9 @@
 
   .toast { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translate(-50%, 10px); background: #18181b; color: #fff; font-size: 14px; padding: 11px 18px; border-radius: 12px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 60; max-width: calc(100vw - 32px); text-align: center; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  /* 시트가 열려 있으면 알림은 화면 위쪽에 */
+  .overlay.open ~ .toast { bottom: auto; top: calc(16px + env(safe-area-inset-top)); transform: translate(-50%, -10px); }
+  .overlay.open ~ .toast.show { transform: translate(-50%, 0); }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
 </head>
@@ -174,7 +221,7 @@
     <button class="btn btn-primary" id="setupBtn" type="button">연결하기</button>
     <ol class="steps">
       <li>github.com/settings/personal-access-tokens/new 에 들어가요.</li>
-      <li><b>Repository access</b>에서 <b>Only select repositories</b> → <b>i</b>를 골라요.</li>
+      <li><b>Repository access</b>에서 <b>Only select repositories</b> → 이미지 레포를 골라요.</li>
       <li><b>Permissions</b>에서 <b>Contents</b>를 <b>Read and write</b>로 바꿔요.</li>
       <li>만든 토큰을 복사해서 위에 붙여 넣어요.</li>
     </ol>
@@ -182,7 +229,20 @@
 
   <!-- 메인 화면 -->
   <main id="main">
-    <div class="account"><span class="dot" id="dot"></span><span id="accountText"></span></div>
+    <div class="account"><span class="dot"></span><span id="accountText"></span></div>
+
+    <div class="chips" id="chips" role="tablist" aria-label="폴더"></div>
+
+    <div class="folder-bar" id="folderBar">
+      <h2>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span id="folderTitle"></span>
+      </h2>
+      <div class="folder-actions">
+        <button class="text-btn" id="renameFolderBtn" type="button">이름 변경</button>
+        <button class="text-btn danger" id="deleteFolderBtn" type="button">폴더 삭제</button>
+      </div>
+    </div>
 
     <label class="drop" id="drop">
       <input type="file" id="fileInput" class="sr-only" accept="image/png,image/jpeg,image/webp" multiple>
@@ -190,7 +250,7 @@
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M20 16v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3"/></svg>
       </div>
       <strong>이미지 올리기</strong>
-      <span>PNG · JPG · WebP, 여러 장 한 번에<span class="only-desktop"> · 끌어다 놓기 · 붙여넣기(Ctrl+V)</span></span>
+      <span id="dropHint"></span>
     </label>
 
     <div class="seg-wrap">
@@ -203,23 +263,23 @@
     </div>
 
     <div class="list-head">
-      <h2>올린 이미지</h2>
+      <h3 id="listTitle">올린 이미지</h3>
       <small id="total"></small>
     </div>
     <div class="list" id="list"></div>
 
     <div class="note">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
-      <span>새 링크는 올린 뒤 1분쯤 지나야 열려요. 링크는 미리 복사해 둬도 괜찮아요.</span>
+      <span>새 링크는 올린 뒤 1분쯤 지나야 열려요. 폴더는 목록 정리용이라 폴더를 바꾸거나 이름을 바꿔도 링크는 그대로예요.</span>
     </div>
   </main>
 </div>
 
 <nav class="bar">
   <div class="bar-inner">
-    <button class="btn btn-primary" id="copyNewBtn" type="button" disabled>
+    <button class="btn btn-primary" id="copyAllBtn" type="button" disabled>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
-      <span id="copyNewLabel">새 링크 모두 복사</span>
+      <span id="copyAllLabel">새 링크 모두 복사</span>
     </button>
   </div>
 </nav>
@@ -392,26 +452,29 @@ async function cleanFile(file) {
    ========================================================= */
 const DEFAULT_REPO = 'd4r4m/i';
 const DEFAULT_BASE = 'https://i.d4r4m.workers.dev/';
-const IMG_DIR = 'public/';      // 레포 안에서 이미지가 들어가는 폴더 (Cloudflare가 이 폴더를 그대로 배포)
-const MANIFEST = 'list.json';   // 올린 목록 (공개되지 않는 레포 최상단에 저장)
+const IMG_DIR = 'public/';      // 레포 안에서 이미지가 들어가는 폴더 (이 폴더만 배포됨)
+const MANIFEST = 'list.json';   // 올린 목록과 폴더 정보 (배포되지 않음)
 const LIMIT_BYTES = 1024 ** 3;  // GitHub 레포 권장 용량 1GB
 const PAGE = 30;                // 목록 한 번에 보여 줄 개수
+const NAME_MAX = 30;            // 폴더 이름 최대 길이
 
 const store = {
   get: (k, d) => { try { return localStorage.getItem('i.' + k) ?? d; } catch { return d; } },
   set: (k, v) => { try { localStorage.setItem('i.' + k, v); } catch {} },
   del: (k) => { try { localStorage.removeItem('i.' + k); } catch {} },
 };
-let token = store.get('token', '');
-let repo = store.get('repo', DEFAULT_REPO);
 // 배포된 사이트에서 열면 그 주소를 기본 링크 주소로 사용
 const AUTO_BASE = /^https?:$/.test(location.protocol) ? location.origin + '/' : DEFAULT_BASE;
+let token = store.get('token', '');
+let repo = store.get('repo', DEFAULT_REPO);
 let base = store.get('base', AUTO_BASE);
 let format = store.get('format', 'url');
+let view = store.get('view', 'all');   // 'all' | 'none' | 폴더 id
 let branch = 'main';
 
 const $ = (id) => document.getElementById(id);
-let items = [];        // { name, size, time, state, thumb, isNew }
+let items = [];     // { name, size, time, folder, state, thumb, isNew }
+let folders = [];   // { id, name, time }
 let shown = PAGE;
 
 /* =========================================================
@@ -450,7 +513,6 @@ function errorText(e) {
   return '인터넷 연결을 확인해 주세요.';
 }
 
-const utf8ToB64 = (s) => { const b = new TextEncoder().encode(s); let r = ''; for (let i = 0; i < b.length; i += 8192) r += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(r); };
 const b64ToUtf8 = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
 const fileToB64 = (blob) => new Promise((res, rej) => {
   const r = new FileReader();
@@ -459,19 +521,28 @@ const fileToB64 = (blob) => new Promise((res, rej) => {
   r.readAsDataURL(blob);
 });
 
+/* list.json: { version: 2, folders: [{id, name, time}], images: [{name, size, time, folder?}] }
+   예전 형식(배열)도 읽을 수 있게 변환 */
+function normalize(data) {
+  if (Array.isArray(data)) return { version: 2, folders: [], images: data };
+  return {
+    version: 2,
+    folders: Array.isArray(data && data.folders) ? data.folders : [],
+    images: Array.isArray(data && data.images) ? data.images : [],
+  };
+}
+
 async function readManifest() {
   try {
     const f = await gh(`/repos/${repo}/contents/${MANIFEST}?ref=${branch}`);
-    const data = JSON.parse(b64ToUtf8(f.content));
-    return Array.isArray(data) ? data : [];
+    return normalize(JSON.parse(b64ToUtf8(f.content)));
   } catch (e) {
-    if (e instanceof GhError && e.status === 404) return [];
+    if (e instanceof GhError && e.status === 404) return normalize([]);
     throw e;
   }
 }
 
 async function listFiles() {
-  // public/ 안의 실제 파일 목록 (크기 포함)
   const ref = await gh(`/repos/${repo}/git/ref/heads/${branch}`);
   const tree = await gh(`/repos/${repo}/git/trees/${ref.object.sha}?recursive=1`);
   const files = new Map();
@@ -484,17 +555,22 @@ async function listFiles() {
   return files;
 }
 
-/* 여러 변경을 커밋 하나로 묶음 → Cloudflare 배포도 한 번 */
-async function commit({ add = [], remove = [] }, message) {
+/* 여러 변경을 커밋 하나로 묶음.
+   add: 새 이미지, remove: 지울 이미지 이름, apply: list.json을 고치는 함수(폴더 작업) */
+async function commit({ add = [], remove = [], apply = null }, message) {
   for (let attempt = 0; attempt < 3; attempt++) {
     const ref = await gh(`/repos/${repo}/git/ref/heads/${branch}`);
     const parent = ref.object.sha;
     const pc = await gh(`/repos/${repo}/git/commits/${parent}`);
 
-    let man = await readManifest();
+    const man = await readManifest();
     const rm = new Set(remove);
-    man = man.filter(m => !rm.has(m.name));
-    man = [...add.map(a => ({ name: a.name, size: a.size, time: a.time })), ...man];
+    man.images = man.images.filter(m => !rm.has(m.name));
+    man.images = [
+      ...add.map(a => ({ name: a.name, size: a.size, time: a.time, ...(a.folder ? { folder: a.folder } : {}) })),
+      ...man.images,
+    ];
+    if (apply) apply(man);
 
     const tree = [
       ...add.map(a => ({ path: IMG_DIR + a.name, mode: '100644', type: 'blob', sha: a.sha })),
@@ -505,13 +581,24 @@ async function commit({ add = [], remove = [] }, message) {
     const c = await post(`/repos/${repo}/git/commits`, { message, tree: t.sha, parents: [parent] });
     try {
       await gh(`/repos/${repo}/git/refs/heads/${branch}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) });
-      return;
+      syncFromManifest(man);
+      return man;
     } catch (e) {
-      // 다른 기기에서 동시에 올린 경우: 처음부터 다시
-      if (e instanceof GhError && e.status === 422 && attempt < 2) continue;
+      if (e instanceof GhError && e.status === 422 && attempt < 2) continue; // 다른 기기와 겹침: 다시
       throw e;
     }
   }
+}
+
+// 커밋한 list.json 내용으로 화면의 폴더 정보를 맞춤 (다른 기기에서 바꾼 것도 반영)
+function syncFromManifest(man) {
+  folders = man.folders;
+  const byName = new Map(man.images.map(m => [m.name, m]));
+  items.forEach(it => {
+    const m = it.name && byName.get(it.name);
+    if (m) { if (m.folder) it.folder = m.folder; else delete it.folder; }
+  });
+  if (view !== 'all' && view !== 'none' && !folders.some(f => f.id === view)) setView('all');
 }
 
 /* =========================================================
@@ -520,13 +607,15 @@ async function commit({ add = [], remove = [] }, message) {
 const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 const ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789'; // 헷갈리는 l, o, 0, 1 제외
 
+function randomStr(n) {
+  let s = '';
+  for (const x of crypto.getRandomValues(new Uint8Array(n))) s += ALPHABET[x % ALPHABET.length];
+  return s;
+}
 function newName(ext, taken) {
   for (;;) {
-    let s = '';
-    const r = crypto.getRandomValues(new Uint8Array(4));
-    for (const x of r) s += ALPHABET[x % ALPHABET.length];
-    const n = `${s}.${ext}`;
-    if (!taken.has(s)) { taken.add(s); return n; }
+    const s = randomStr(4);
+    if (!taken.has(s)) { taken.add(s); return `${s}.${ext}`; }
   }
 }
 const stem = (n) => n.replace(/\.[^.]+$/, '');
@@ -545,17 +634,18 @@ async function addFiles(list) {
   const imgs = [...list].filter(f => f.type.startsWith('image/') || /\.(png|jpe?g|webp)$/i.test(f.name));
   if (!imgs.length) { toast('이미지 파일만 올릴 수 있어요'); return; }
 
+  const folder = isFolder(view) ? view : null; // 지금 보고 있는 폴더에 올림
   const taken = new Set(items.map(i => stem(i.name)));
-  const batch = imgs.map(file => ({
-    file, name: '', size: file.size, time: Date.now(), state: 'strip',
-    thumb: URL.createObjectURL(file), isNew: true,
+  const now = Date.now();
+  const batch = imgs.map((file, k) => ({
+    file, name: '', size: file.size, time: now + k, state: 'strip',
+    thumb: URL.createObjectURL(file), isNew: true, ...(folder ? { folder } : {}),
   }));
-  items.unshift(...batch);
+  items.unshift(...batch.slice().reverse());
   render();
   busy++;
 
   try {
-    // 1) EXIF 지우기
     const cleaned = await pool(batch, 3, async (it) => {
       try {
         const out = await cleanFile(it.file);
@@ -572,21 +662,22 @@ async function addFiles(list) {
     const ok = batch.filter((_, k) => cleaned[k]);
     if (!ok.length) { toast('PNG · JPG · WebP 파일만 올릴 수 있어요'); return; }
 
-    // 2) GitHub에 파일 보내기
     const shas = await pool(ok, 3, async (it) => {
       const b64 = await fileToB64(cleaned[batch.indexOf(it)]);
-      const r = await post(`/repos/${repo}/git/blobs`, { content: b64, encoding: 'base64' });
-      return r.sha;
+      return (await post(`/repos/${repo}/git/blobs`, { content: b64, encoding: 'base64' })).sha;
     });
 
-    // 3) 커밋 하나로 묶어서 올리기
-    await commit({ add: ok.map((it, k) => ({ name: it.name, size: it.size, time: it.time, sha: shas[k] })) },
-                 `이미지 ${ok.length}장 추가`);
+    // list.json 목록은 최신이 위: 나중에 올린 것이 앞에 오도록 뒤집어서 넣음
+    const adds = ok.map((it, k) => ({ name: it.name, size: it.size, time: it.time, folder: it.folder, sha: shas[k] })).reverse();
+    const fname = folder ? folderName(folder) : '';
+    await commit({ add: adds }, `이미지 ${ok.length}장 추가${fname ? ` (${fname})` : ''}`);
 
     ok.forEach(it => { it.state = 'wait'; delete it.file; });
     render();
-    toast(`${ok.length}장 올렸어요 · 1분쯤 뒤에 열려요`);
-    if (ok.length === 1) autoCopy(ok);
+    toast(`${ok.length}장 올렸어요${fname ? ` · ${fname}` : ''} · 1분쯤 뒤에 열려요`);
+    if (ok.length === 1) {
+      try { await navigator.clipboard.writeText(textFor(ok[0].name)); toast('올리고 링크를 복사했어요 · 1분쯤 뒤에 열려요'); } catch {}
+    }
     watchReady();
   } catch (e) {
     batch.forEach(it => { if (it.state === 'strip' || it.state === 'upload') { it.state = 'error'; it.error = '올리기 실패'; } });
@@ -598,12 +689,6 @@ async function addFiles(list) {
   }
 }
 
-async function autoCopy(list) {
-  // 한 장만 올렸을 때는 바로 복사 (브라우저가 막으면 조용히 넘어감)
-  try { await navigator.clipboard.writeText(list.map(i => textFor(i.name)).join('\n')); toast('올리고 링크를 복사했어요 · 1분쯤 뒤에 열려요'); } catch {}
-}
-
-/* 새 링크가 실제로 열리는지 확인 */
 let watching = false;
 function watchReady() {
   if (watching) return;
@@ -631,21 +716,22 @@ async function loadList() {
   $('list').innerHTML = '<div class="empty">불러오는 중…</div>';
   try {
     const [man, files] = await Promise.all([readManifest(), listFiles()]);
+    folders = man.folders;
     const seen = new Set();
     const list = [];
-    for (const m of man) {
+    for (const m of man.images) {
       if (!files.has(m.name) || seen.has(m.name)) continue;
       seen.add(m.name);
-      list.push({ name: m.name, size: files.get(m.name), time: m.time || 0, state: 'done' });
+      list.push({ name: m.name, size: files.get(m.name), time: m.time || 0, state: 'done', ...(m.folder ? { folder: m.folder } : {}) });
     }
     for (const [name, size] of files) if (!seen.has(name)) list.push({ name, size, time: 0, state: 'done' });
 
-    // 방금 올려서 아직 반영 안 됐을 수 있는 것 확인
     const recent = Date.now() - 5 * 60 * 1000;
     list.forEach(i => { if (i.time > recent) i.state = 'wait'; });
 
-    const local = items.filter(i => i.isNew && i.state !== 'done' && i.state !== 'wait');
+    const local = items.filter(i => i.isNew && (i.state === 'strip' || i.state === 'upload' || i.state === 'error'));
     items = [...local, ...list];
+    if (view !== 'all' && view !== 'none' && !folders.some(f => f.id === view)) view = 'all';
     render();
     if (list.some(i => i.state === 'wait')) watchReady();
   } catch (e) {
@@ -653,6 +739,136 @@ async function loadList() {
     toast(errorText(e));
     if (e instanceof GhError && (e.status === 401 || e.status === 404)) openSettings();
   }
+}
+
+/* =========================================================
+   폴더
+   ========================================================= */
+const isFolder = (v) => v !== 'all' && v !== 'none' && folders.some(f => f.id === v);
+const folderName = (id) => (folders.find(f => f.id === id) || {}).name || '';
+const hasValidFolder = (it) => it.folder && folders.some(f => f.id === it.folder);
+function inView(it, v = view) {
+  if (v === 'all') return true;
+  if (v === 'none') return !hasValidFolder(it);
+  return it.folder === v;
+}
+function setView(v) {
+  view = v; store.set('view', v); shown = PAGE; render();
+}
+
+let opBusy = false;
+async function folderOp(fn, okMsg) {
+  if (opBusy) return false;
+  opBusy = true;
+  try { await fn(); toast(okMsg); render(); return true; }
+  catch (e) { toast(errorText(e)); return false; }
+  finally { opBusy = false; }
+}
+
+function validateName(name, exceptId) {
+  const n = name.trim();
+  if (!n) return '이름을 적어 주세요';
+  if (n.length > NAME_MAX) return `${NAME_MAX}자까지 쓸 수 있어요`;
+  if (folders.some(f => f.id !== exceptId && f.name.toLowerCase() === n.toLowerCase())) return '같은 이름의 폴더가 있어요';
+  return '';
+}
+
+// 이름 입력 시트 → 입력한 이름(또는 취소 시 null)
+function askName({ title, desc, value = '', okText }, exceptId) {
+  return new Promise(resolve => {
+    openSheet(`
+      <h2></h2>
+      <p class="desc"></p>
+      <div class="field">
+        <label for="nameInput">폴더 이름</label>
+        <input id="nameInput" maxlength="${NAME_MAX}" autocomplete="off" enterkeyhint="done" placeholder="예: 시리즈 이름, 캐릭터 이름">
+        <div class="err" id="nameErr"></div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-secondary" id="mCancel" type="button">취소</button>
+        <button class="btn btn-primary" id="mOk" type="button"></button>
+      </div>`, false, () => resolve(null));
+    $('modal').querySelector('h2').textContent = title;
+    const d = $('modal').querySelector('.desc');
+    if (desc) d.textContent = desc; else d.remove();
+    $('mOk').textContent = okText;
+    const input = $('nameInput');
+    input.value = value;
+    setTimeout(() => { input.focus(); input.select(); }, 250);
+    const submit = () => {
+      const err = validateName(input.value, exceptId);
+      if (err) { $('nameErr').textContent = err; return; }
+      const v = input.value.trim();
+      closeSheet(true);
+      resolve(v);
+    };
+    input.addEventListener('input', () => { $('nameErr').textContent = ''; });
+    input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); submit(); } });
+    $('mOk').onclick = submit;
+    $('mCancel').onclick = () => closeSheet();
+  });
+}
+
+async function createFolder() {
+  const name = await askName({ title: '새 폴더', desc: '같은 시리즈 이미지를 한곳에 모아 둘 수 있어요.', okText: '만들기' });
+  if (!name) return null;
+  const id = randomStr(6);
+  const ok = await folderOp(
+    () => commit({ apply: m => { m.folders.push({ id, name, time: Date.now() }); } }, `폴더 추가: ${name} [skip ci]`),
+    `'${name}' 폴더를 만들었어요`
+  );
+  return ok ? id : null;
+}
+
+async function renameFolder(id) {
+  const old = folderName(id);
+  const name = await askName({ title: '폴더 이름 변경', value: old, okText: '변경' }, id);
+  if (!name || name === old) return;
+  await folderOp(
+    () => commit({ apply: m => { const f = m.folders.find(f => f.id === id); if (f) f.name = name; } }, `폴더 이름 변경: ${old} → ${name} [skip ci]`),
+    '이름을 바꿨어요'
+  );
+}
+
+function deleteFolder(id) {
+  const name = folderName(id);
+  const count = items.filter(i => i.name && i.folder === id).length;
+  openSheet(`
+    <h2>폴더를 삭제할까요?</h2>
+    <p></p>
+    <div class="actions">
+      <button class="btn btn-secondary" id="mCancel" type="button">취소</button>
+      <button class="btn btn-danger" id="mOk" type="button">폴더 삭제</button>
+    </div>`, true);
+  $('modal').querySelector('p').textContent = count
+    ? `'${name}' 폴더만 사라지고, 안에 있던 이미지 ${count}장은 '폴더 없음'으로 옮겨져요. 이미지와 링크는 그대로예요.`
+    : `'${name}' 폴더를 삭제해요.`;
+  $('mCancel').onclick = () => closeSheet();
+  $('mOk').onclick = async () => {
+    $('mOk').disabled = true; $('mOk').textContent = '삭제하는 중…';
+    const ok = await folderOp(
+      () => commit({ apply: m => {
+        m.folders = m.folders.filter(f => f.id !== id);
+        m.images.forEach(im => { if (im.folder === id) delete im.folder; });
+      } }, `폴더 삭제: ${name} [skip ci]`),
+      '폴더를 삭제했어요'
+    );
+    if (ok) { closeSheet(); setView('all'); }
+    else { $('mOk').disabled = false; $('mOk').textContent = '폴더 삭제'; }
+  };
+}
+
+async function moveItem(it, folderId) {
+  const target = folderId || null;
+  if ((it.folder || null) === target) return;
+  await folderOp(
+    () => commit({ apply: m => {
+      const im = m.images.find(x => x.name === it.name);
+      if (!im) return;
+      if (target) im.folder = target; else delete im.folder;
+    } }, `${it.name} → ${target ? folderName(target) : '폴더 없음'} [skip ci]`),
+    target ? `'${folderName(target)}' 폴더로 옮겼어요 · 링크는 그대로예요` : `'폴더 없음'으로 옮겼어요 · 링크는 그대로예요`
+  );
 }
 
 /* =========================================================
@@ -664,6 +880,16 @@ const STATE = {
   wait: ['wait', '반영 대기'],
   done: ['done', '완료'],
   error: ['error', '실패'],
+};
+const ICON = {
+  folder: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  folderPlus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/></svg>',
+  inbox: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h5l1.5 2.5h5L16 13h5"/><path d="M5 5h14l2 8v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5z"/></svg>',
+  move: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M10 13h6M13.5 10.5 16 13l-2.5 2.5"/></svg>',
+  copy: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
+  open: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>',
+  trash: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>',
+  check: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
 };
 
 function formatSize(b) {
@@ -693,15 +919,62 @@ async function copyText(text) {
     const ok = document.execCommand('copy'); t.remove(); return ok;
   }
 }
+const ready = (i) => i.state === 'wait' || i.state === 'done';
+
+function renderChips() {
+  const chips = $('chips');
+  chips.innerHTML = '';
+  const saved = items.filter(i => i.name || i.state !== 'error');
+  const add = (label, count, v, cls = '') => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'fchip ' + cls + (view === v ? ' on' : '');
+    b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', view === v);
+    const span = document.createElement('span'); span.textContent = label; b.appendChild(span);
+    if (count !== null) { const s = document.createElement('small'); s.textContent = count; b.appendChild(s); }
+    b.onclick = () => setView(v);
+    chips.appendChild(b);
+  };
+  add('전체', saved.length, 'all');
+  const sorted = folders.slice().sort((a, b) => a.name.localeCompare(b.name, 'ko', { numeric: true }));
+  sorted.forEach(f => add(f.name, saved.filter(i => i.folder === f.id).length, f.id));
+  const none = saved.filter(i => !hasValidFolder(i)).length;
+  if (folders.length && none) add('폴더 없음', none, 'none');
+
+  const nb = document.createElement('button');
+  nb.type = 'button'; nb.className = 'fchip add';
+  nb.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>새 폴더</span>';
+  nb.onclick = async () => { const id = await createFolder(); if (id) setView(id); };
+  chips.appendChild(nb);
+
+  const on = chips.querySelector('.on');
+  if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
 
 function render() {
+  renderChips();
+
+  const inFolder = isFolder(view);
+  $('folderBar').classList.toggle('show', inFolder);
+  if (inFolder) $('folderTitle').textContent = folderName(view);
+  $('listTitle').textContent = view === 'all' ? '올린 이미지' : view === 'none' ? '폴더 없는 이미지' : '이 폴더의 이미지';
+  $('dropHint').innerHTML = '';
+  if (inFolder) {
+    const t = document.createElement('span'); t.className = 'target'; t.textContent = `'${folderName(view)}'`;
+    $('dropHint').append(t, ' 폴더에 저장돼요');
+  } else {
+    $('dropHint').innerHTML = 'PNG · JPG · WebP, 여러 장 한 번에<span class="only-desktop"> · 끌어다 놓기 · 붙여넣기(Ctrl+V)</span>';
+  }
+
   const list = $('list');
   list.innerHTML = '';
   const domain = base.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  const visible = items.filter(i => inView(i));
 
-  if (!items.length) list.innerHTML = '<div class="empty">아직 올린 이미지가 없어요</div>';
+  if (!visible.length) {
+    list.innerHTML = `<div class="empty">${inFolder ? '이 폴더는 비어 있어요. 위에서 이미지를 올리거나, 다른 이미지의 ⋯ 메뉴에서 옮겨 오세요.' : '아직 올린 이미지가 없어요'}</div>`;
+  }
 
-  items.slice(0, shown).forEach(it => {
+  visible.slice(0, shown).forEach(it => {
     const [cls, label] = STATE[it.state];
     const row = document.createElement('div');
     row.className = 'row' + (it.isNew ? ' new' : '');
@@ -712,8 +985,8 @@ function render() {
         <div class="sub"><span class="chip ${cls}">${label}</span><span class="meta"></span></div>
       </div>
       <button class="copy" type="button">복사</button>
-      <button class="more" type="button" aria-label="삭제">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+      <button class="more" type="button" aria-label="더 보기">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
       </button>`;
     const img = row.querySelector('img');
     img.onerror = () => img.classList.add('broken');
@@ -728,11 +1001,12 @@ function render() {
     } else {
       link.textContent = it.file ? it.file.name : '';
     }
-    row.querySelector('.meta').textContent =
-      it.state === 'error' ? it.error : [formatSize(it.size), formatDate(it.time)].filter(Boolean).join(' · ');
+    const meta = it.state === 'error' ? [it.error]
+      : [formatSize(it.size), formatDate(it.time), view === 'all' && hasValidFolder(it) ? folderName(it.folder) : ''];
+    row.querySelector('.meta').textContent = meta.filter(Boolean).join(' · ');
 
     const copyBtn = row.querySelector('.copy');
-    copyBtn.disabled = !(it.state === 'wait' || it.state === 'done');
+    copyBtn.disabled = !ready(it);
     copyBtn.onclick = async () => {
       if (!(await copyText(textFor(it.name)))) { toast('복사하지 못했어요'); return; }
       copyBtn.textContent = '복사됨'; copyBtn.classList.add('copied');
@@ -740,28 +1014,41 @@ function render() {
       toast(it.state === 'done' ? '복사했어요' : '복사했어요 · 1분쯤 뒤에 열려요');
     };
 
-    const del = row.querySelector('.more');
-    del.disabled = it.state === 'strip' || it.state === 'upload';
-    del.onclick = () => it.state === 'error' ? dropLocal(it) : confirmDelete(it);
+    const more = row.querySelector('.more');
+    more.disabled = it.state === 'strip' || it.state === 'upload';
+    more.onclick = () => it.state === 'error' ? dropLocal(it) : openItemMenu(it);
     list.appendChild(row);
   });
 
-  if (items.length > shown) {
-    const more = document.createElement('button');
-    more.className = 'load-more'; more.type = 'button';
-    more.textContent = `더 보기 (${items.length - shown}장 남음)`;
-    more.onclick = () => { shown += PAGE; render(); };
-    list.appendChild(more);
+  if (visible.length > shown) {
+    const mb = document.createElement('button');
+    mb.className = 'load-more'; mb.type = 'button';
+    mb.textContent = `더 보기 (${visible.length - shown}장 남음)`;
+    mb.onclick = () => { shown += PAGE; render(); };
+    list.appendChild(mb);
   }
 
-  const saved = items.filter(i => i.state === 'wait' || i.state === 'done');
+  const saved = items.filter(ready);
   const total = saved.reduce((s, i) => s + (i.size || 0), 0);
-  $('total').textContent = `${saved.length}장 · ${formatSize(total)} / 1 GB`;
+  $('total').textContent = view === 'all'
+    ? `${saved.length}장 · ${formatSize(total)} / 1 GB`
+    : `${visible.filter(ready).length}장 · 전체 ${formatSize(total)} / 1 GB`;
   $('total').style.color = total > LIMIT_BYTES * 0.9 ? 'var(--danger)' : '';
 
-  const fresh = items.filter(i => i.isNew && (i.state === 'wait' || i.state === 'done'));
-  $('copyNewBtn').disabled = fresh.length === 0;
-  $('copyNewLabel').textContent = fresh.length ? `새 링크 ${fresh.length}개 모두 복사` : '새 링크 모두 복사';
+  // 하단 버튼: 새로 올린 링크가 있으면 그것, 없으면 지금 폴더의 링크 전체
+  const fresh = visible.filter(i => i.isNew && ready(i));
+  const all = visible.filter(ready);
+  const btn = $('copyAllBtn');
+  if (fresh.length) {
+    $('copyAllLabel').textContent = `새 링크 ${fresh.length}개 모두 복사`;
+    btn.disabled = false; btn.dataset.mode = 'fresh';
+  } else if (view !== 'all' && all.length) {
+    $('copyAllLabel').textContent = `이 폴더 링크 ${all.length}개 모두 복사`;
+    btn.disabled = false; btn.dataset.mode = 'folder';
+  } else {
+    $('copyAllLabel').textContent = '새 링크 모두 복사';
+    btn.disabled = true; btn.dataset.mode = '';
+  }
 
   [...$('seg').children].forEach(b => b.classList.toggle('on', b.dataset.f === format));
   $('accountText').textContent = `${repo} 에 연결됨`;
@@ -776,21 +1063,87 @@ function dropLocal(it) {
 /* =========================================================
    시트 / 확인창
    ========================================================= */
-function openSheet(html, center = false) {
+let onSheetCancel = null;
+function openSheet(html, center = false, onCancel = null) {
   const m = $('modal');
   m.className = 'modal' + (center ? ' center' : '');
   m.innerHTML = html;
+  onSheetCancel = onCancel;
   $('overlay').classList.add('open');
   $('overlay').setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
 }
-function closeSheet() {
+function closeSheet(done = false) {
   $('overlay').classList.remove('open');
   $('overlay').setAttribute('aria-hidden', 'true');
   document.body.style.overflow = '';
+  const cb = onSheetCancel; onSheetCancel = null;
+  if (!done && cb) cb();
 }
 $('overlay').onclick = (e) => { if (e.target.id === 'overlay') closeSheet(); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('overlay').classList.contains('open')) closeSheet(); });
+
+function opt(icon, label, { sub = '', cls = '', check = false } = {}) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'opt ' + cls;
+  b.innerHTML = icon + '<span class="opt-label"></span>';
+  b.querySelector('.opt-label').textContent = label;
+  if (sub) { const s = document.createElement('span'); s.className = 'opt-sub'; s.textContent = sub; b.appendChild(s); }
+  if (check) b.insertAdjacentHTML('beforeend', `<span class="check">${ICON.check}</span>`);
+  return b;
+}
+
+function openItemMenu(it) {
+  openSheet(`
+    <div class="preview"><img alt=""></div>
+    <h2></h2>
+    <p></p>
+    <div class="opts" id="opts"></div>
+    <div class="actions"><button class="btn btn-secondary" id="mCancel" type="button">닫기</button></div>`, true);
+  $('modal').querySelector('img').src = it.thumb || base + it.name;
+  $('modal').querySelector('h2').textContent = it.name;
+  $('modal').querySelector('p').textContent = [formatSize(it.size), formatDate(it.time)].filter(Boolean).join(' · ');
+  const box = $('opts');
+
+  const c = opt(ICON.copy, '링크 복사');
+  c.onclick = async () => { closeSheet(); toast((await copyText(textFor(it.name))) ? '복사했어요' : '복사하지 못했어요'); };
+  const o = opt(ICON.open, '새 창에서 보기');
+  o.onclick = () => { closeSheet(); window.open(base + it.name, '_blank', 'noopener'); };
+  const mv = opt(ICON.move, '폴더로 옮기기', { sub: hasValidFolder(it) ? folderName(it.folder) : '폴더 없음' });
+  mv.onclick = () => openMovePicker(it);
+  const del = opt(ICON.trash, '이미지 지우기', { cls: 'danger' });
+  del.onclick = () => confirmDelete(it);
+  box.append(c, o, mv, del);
+  $('mCancel').onclick = () => closeSheet();
+}
+
+function openMovePicker(it) {
+  openSheet(`
+    <h2>어느 폴더로 옮길까요?</h2>
+    <p>링크는 바뀌지 않아요.</p>
+    <div class="opts" id="opts"></div>
+    <div class="actions"><button class="btn btn-secondary" id="mCancel" type="button">취소</button></div>`);
+  const box = $('opts');
+  const cur = hasValidFolder(it) ? it.folder : null;
+  const pick = async (id) => { closeSheet(); await moveItem(it, id); };
+
+  const sorted = folders.slice().sort((a, b) => a.name.localeCompare(b.name, 'ko', { numeric: true }));
+  sorted.forEach(f => {
+    const b = opt(ICON.folder, f.name, { check: cur === f.id });
+    b.onclick = () => pick(f.id);
+    box.appendChild(b);
+  });
+  const none = opt(ICON.inbox, '폴더 없음', { check: cur === null });
+  none.onclick = () => pick(null);
+  box.appendChild(none);
+  const nf = opt(ICON.folderPlus, '새 폴더 만들고 옮기기', { cls: 'accent' });
+  nf.onclick = async () => {
+    const id = await createFolder();
+    if (id) await moveItem(it, id);
+  };
+  box.appendChild(nf);
+  $('mCancel').onclick = () => closeSheet();
+}
 
 function confirmDelete(it) {
   openSheet(`
@@ -803,7 +1156,7 @@ function confirmDelete(it) {
     </div>`, true);
   $('modal').querySelector('img').src = it.thumb || base + it.name;
   $('modal').querySelector('p').textContent = `${it.name} 링크를 쓰는 모든 곳에서 이미지가 더 이상 보이지 않아요.`;
-  $('mCancel').onclick = closeSheet;
+  $('mCancel').onclick = () => closeSheet();
   $('mOk').onclick = async () => {
     const ok = $('mOk');
     ok.disabled = true; ok.textContent = '지우는 중…';
@@ -843,7 +1196,7 @@ function openSettings() {
   $('sBase').value = base;
   $('mLogout').onclick = () => {
     store.del('token'); token = '';
-    items = []; closeSheet(); showSetup(); toast('연결을 해제했어요');
+    items = []; folders = []; closeSheet(); showSetup(); toast('연결을 해제했어요');
   };
   $('mSave').onclick = async () => {
     const newRepo = $('sRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, '');
@@ -856,7 +1209,7 @@ function openSettings() {
     repo = newRepo; base = newBase;
     store.set('repo', repo); store.set('base', base);
     if (newToken) { token = newToken; store.set('token', token); }
-    closeSheet();
+    closeSheet(true);
     if (changedRepo) await connect(); else render();
     toast('저장했어요');
   };
@@ -899,14 +1252,19 @@ $('setupBtn').onclick = async () => {
   $('setupBtn').disabled = false; $('setupBtn').textContent = '연결하기';
 };
 $('settingsBtn').onclick = openSettings;
+$('renameFolderBtn').onclick = () => renameFolder(view);
+$('deleteFolderBtn').onclick = () => deleteFolder(view);
 
 $('seg').onclick = (e) => {
   const b = e.target.closest('button'); if (!b) return;
   format = b.dataset.f; store.set('format', format); render();
 };
-$('copyNewBtn').onclick = async () => {
-  const fresh = items.filter(i => i.isNew && (i.state === 'wait' || i.state === 'done')).reverse();
-  if (await copyText(fresh.map(i => textFor(i.name)).join('\n'))) toast(`링크 ${fresh.length}개를 복사했어요`);
+$('copyAllBtn').onclick = async () => {
+  const visible = items.filter(i => inView(i));
+  const list = ($('copyAllBtn').dataset.mode === 'fresh' ? visible.filter(i => i.isNew && ready(i)) : visible.filter(ready))
+    .slice().sort((a, b) => (a.time || 0) - (b.time || 0)); // 올린 순서대로
+  if (!list.length) return;
+  if (await copyText(list.map(i => textFor(i.name)).join('\n'))) toast(`링크 ${list.length}개를 올린 순서대로 복사했어요`);
   else toast('복사하지 못했어요');
 };
 $('fileInput').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
@@ -917,7 +1275,7 @@ drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
 window.addEventListener('dragover', e => e.preventDefault());
 window.addEventListener('drop', e => e.preventDefault());
 document.addEventListener('paste', e => {
-  if (!token || document.body.classList.contains('setup')) return;
+  if (!token || document.body.classList.contains('setup') || $('overlay').classList.contains('open')) return;
   if (e.clipboardData && e.clipboardData.files.length) addFiles(e.clipboardData.files);
 });
 window.addEventListener('beforeunload', e => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
