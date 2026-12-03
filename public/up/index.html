@@ -404,7 +404,9 @@ const store = {
 };
 let token = store.get('token', '');
 let repo = store.get('repo', DEFAULT_REPO);
-let base = store.get('base', DEFAULT_BASE);
+// 배포된 사이트에서 열면 그 주소를 기본 링크 주소로 사용
+const AUTO_BASE = /^https?:$/.test(location.protocol) ? location.origin + '/' : DEFAULT_BASE;
+let base = store.get('base', AUTO_BASE);
 let format = store.get('format', 'url');
 let branch = 'main';
 
