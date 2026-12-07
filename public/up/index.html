@@ -1347,6 +1347,12 @@ document.addEventListener('paste', e => {
 });
 window.addEventListener('beforeunload', e => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
 
+// 안드로이드 크롬은 이미지만 받으면 시스템 '사진 선택' 창을 띄움.
+// 이미지 외 형식을 하나 섞으면 파일 선택 창이 열려서 갤러리 앱 등에서 고를 수 있음 (이미지만 처리)
+if (/Android/i.test(navigator.userAgent)) {
+  $('fileInput').accept = 'image/png,image/jpeg,image/webp,application/octet-stream';
+}
+
 if (token) connect(); else showSetup();
 </script>
 </body>
